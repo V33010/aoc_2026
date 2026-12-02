@@ -10,11 +10,6 @@ Solutions for [Advent of Code 2026](https://adventofcode.com/2026) written in **
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Stars | ⭐<br>⭐ | ⭐<br>⭐ |  |  |  |  |  |  |  |  |  |  |
 
-Update a day's star count (`0`, `1`, or `2`) with:
-
-```bash
-uv run update_score.py d07 2
-```
 
 ## Prerequisites
 
@@ -54,6 +49,14 @@ A Cargo alias `t` is defined in `.cargo/config.toml` as `test --bin aoc_2026 -- 
 | Run sample input tests for all days | `cargo t` |
 | Run personal input (`main.txt`) for one day | `cargo run -- d<xx>` |
 | Run personal input in release mode | `cargo run --release -- d<xx>` |
+
+
+### 4. Update Score 
+Update a day's star count (`0`, `1`, or `2`) with:
+
+```bash
+uv run update_score.py d07 2
+```
 
 ## Project Structure
 
