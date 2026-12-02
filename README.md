@@ -8,8 +8,13 @@ Solutions for [Advent of Code 2026](https://adventofcode.com/2026) written in **
 
 | Day | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Stars | ⭐⭐ | ⭐⭐ |  |  |  |  |  |  |  |  |  |  |
+| Stars | ⭐<br>⭐ | ⭐<br>⭐ |  |  |  |  |  |  |  |  |  |  |
 
+Update a day's star count (`0`, `1`, or `2`) with:
+
+```bash
+uv run update_score.py d07 2
+```
 
 ## Prerequisites
 
@@ -77,11 +82,3 @@ A Cargo alias `t` is defined in `.cargo/config.toml` as `test --bin aoc_2026 -- 
 - **Shared Utilities (`src/lib.rs`)**: `parse_input(input: &str) -> Vec<&str>` trims trailing whitespace and splits input into lines. Add any reusable parsing, grid, or math helpers here so they are available across all days.
 - **Generator Markers (`src/main.rs`)**: `generate.py` relies on the `// [DAYS_MATCH]` and `// [DAYS_TEST]` comments in `src/main.rs` to insert new days. Keep both markers intact when editing `src/main.rs` manually.
 - **Input Resolution**: `run_day(day, file)` reads from `inputs/{day}/{file}` relative to the repository root, so always invoke `cargo` commands from the project root directory.
-
-Update a day's star count (`0`, `1`, or `2`) with:
-
-```bash
-uv run update_score.py d07 2
-```
-
-

@@ -3,6 +3,11 @@ import sys
 from pathlib import Path
 
 STAR = "⭐"
+STAR_DISPLAY = {
+    0: "",
+    1: STAR,
+    2: f"{STAR}<br>{STAR}",
+}
 MAX_DAYS = 12
 USAGE = (
     "Usage: uv run update_score.py d<xx> <0|1|2>  (e.g., uv run update_score.py d07 2)"
@@ -60,7 +65,7 @@ def main() -> None:
     while len(stars_cells) < len(header_cells):
         stars_cells.append("")
 
-    stars_cells[col_idx] = STAR * stars
+    stars_cells[col_idx] = STAR_DISPLAY[stars]
 
     total_stars = sum(cell.count(STAR) for cell in stars_cells[1:])
     max_stars = (len(header_cells) - 1) * 2
@@ -73,9 +78,9 @@ def main() -> None:
 
     readme_path.write_text("".join(lines), encoding="utf-8")
 
-    star_display = f" ({STAR * stars})" if stars > 0 else ""
+    star_summary = f" ({STAR * stars})" if stars > 0 else ""
     print(
-        f"Updated {day} to {stars} star{'s' if stars != 1 else ''}{star_display}. Total stars: {total_stars} / {max_stars}."
+        f"Updated {day} to {stars} star{'s' if stars != 1 else ''}{star_summary}. Total stars: {total_stars} / {max_stars}."
     )
 
 
