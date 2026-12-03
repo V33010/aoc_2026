@@ -55,7 +55,7 @@ A Cargo alias `t` is defined in `.cargo/config.toml` as `test --bin aoc_2026 -- 
 Update a day's star count (`0`, `1`, or `2`) with:
 
 ```bash
-uv run update_score.py d07 2
+uv run update_score.py d<xx> <0|1|2>
 ```
 
 ## Project Structure
