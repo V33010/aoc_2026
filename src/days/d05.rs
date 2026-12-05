@@ -80,7 +80,7 @@ fn do_op(input: u64, op: &str) -> u64 {
     output
 }
 
-fn do_all_ops(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
+fn do_all_ops_p1(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
     let mut gen_set: HashSet<u64> = HashSet::from([0]);
     let mut curr_vec: Vec<u64> = vec![0];
 
@@ -120,6 +120,66 @@ fn do_all_ops(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
     gen_set.iter().sum()
 }
 
+fn do_all_ops_p2(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
+    let mut gen_set: HashSet<u64> = HashSet::from([0]);
+    let mut curr_vec: Vec<u64> = vec![0];
+    let mut step: u32 = 0;
+
+    while true {
+        step += 1;
+        let mut next_vec: Vec<u64> = Vec::new();
+
+        for &val in &curr_vec {
+            // press a number button
+            for num in &num_vec {
+                // if val is 0, pressing the num button sets it to num
+                // if val is not 0, pressing num button places the num to the right of val
+
+                let next_val: u64 = if val == 0 {
+                    num.parse::<u64>().unwrap()
+                } else {
+                    format!("{val}{num}").parse::<u64>().unwrap()
+                };
+
+                // here check if next_val is in gen_set or if its greater than 4 digits
+                // if yes, continue, else push it to next_vec
+                if gen_set.contains(&next_val) || next_val > 9999 {
+                    continue;
+                } else {
+                    next_vec.push(next_val);
+                }
+            }
+
+            // press an op button
+            for op in &op_vec {
+                let next_val: u64 = do_op(val, op);
+
+                // here check if next_val is in gen_set or if its greater than 4 digits
+                // if yes, continue, else push it to next_vec
+                if gen_set.contains(&next_val) || next_val > 9999 {
+                    continue;
+                } else {
+                    next_vec.push(next_val);
+                }
+            }
+        }
+
+        dprintln!("step {}: {next_vec:?}", step + 1);
+
+        if next_vec.is_empty() {
+            break;
+        }
+
+        // add the new found values to set
+        gen_set.extend(&next_vec);
+
+        // update the current vector with next vector
+        curr_vec = HashSet::<u64>::from_iter(next_vec).into_iter().collect();
+    }
+
+    gen_set.iter().sum()
+}
+
 pub fn part_01(input: &str) -> usize {
     let parsed_input: Vec<String> = cleanup_input(input);
     dprintln!("parsed_input: {parsed_input:?}");
@@ -127,9 +187,15 @@ pub fn part_01(input: &str) -> usize {
     let (nums, ops) = nums_and_ops(&parsed_input);
     dprintln!("nums: {nums:?}, ops: {ops:?}");
 
-    do_all_ops(nums, ops) as usize
+    do_all_ops_p1(nums, ops) as usize
 }
 
 pub fn part_02(input: &str) -> usize {
-    0
+    let parsed_input: Vec<String> = cleanup_input(input);
+    dprintln!("parsed_input: {parsed_input:?}");
+
+    let (nums, ops) = nums_and_ops(&parsed_input);
+    dprintln!("nums: {nums:?}, ops: {ops:?}");
+
+    do_all_ops_p2(nums, ops) as usize
 }

@@ -4,11 +4,11 @@ Solutions for [Advent of Code 2026](https://adventofcode.com/2026) written in **
 
 ## Progress
 
-**Total Stars:** 9 / 24 ⭐
+**Total Stars:** 10 / 24 ⭐
 
 | Day | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Stars | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐ |  |  |  |  |  |  |  |
+| Stars | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ |  |  |  |  |  |  |  |
 
 
 ## Prerequisites
@@ -47,7 +47,7 @@ A Cargo alias `t` is defined in `.cargo/config.toml` as `test --bin aoc_2026 -- 
 | :--- | :--- |
 | Run sample input test for one day | `cargo t d<xx>` |
 | Run sample input tests for all days | `cargo t` |
-| Run personal input (`main.txt`) for one day | `cargo run -- d<xx>` |
+| Run personal input (`main.txt`) for one day | `cargo r d<xx>` |
 | Run personal input in release mode | `cargo run --release -- d<xx>` |
 
 
