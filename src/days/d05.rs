@@ -90,6 +90,9 @@ fn do_all_ops(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
         for &val in &curr_vec {
             // press a number button
             for num in &num_vec {
+                // if val is 0, pressing the num button sets it to num
+                // if val is not 0, pressing num button places the num to the right of val
+
                 let next_val: u64 = if val == 0 {
                     num.parse::<u64>().unwrap()
                 } else {
@@ -107,7 +110,10 @@ fn do_all_ops(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
 
         dprintln!("step {}: {next_vec:?}", step + 1);
 
+        // add the new found values to set
         gen_set.extend(&next_vec);
+
+        // update the current vector with next vector
         curr_vec = HashSet::<u64>::from_iter(next_vec).into_iter().collect();
     }
 
