@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 DAY_TEMPLATE = """use aoc_2026::*;
+const DEBUG: bool = true;
 
 pub fn part_01(input: &str) -> usize {
     0
@@ -61,9 +62,9 @@ def main() -> None:
         f"    // [DAYS_TEST]"
     )
 
-    assert (
-        "// [DAYS_MATCH]" in main_src
-    ), "Missing // [DAYS_MATCH] marker in src/main.rs"
+    assert "// [DAYS_MATCH]" in main_src, (
+        "Missing // [DAYS_MATCH] marker in src/main.rs"
+    )
     assert "// [DAYS_TEST]" in main_src, "Missing // [DAYS_TEST] marker in src/main.rs"
 
     main_src = main_src.replace("        // [DAYS_MATCH]", match_arm, 1)
@@ -73,7 +74,7 @@ def main() -> None:
     print(f"Scaffolded {day}:")
     print(f"  - src/days/{day}.rs")
     print(f"  - inputs/{day}/test.txt & main.txt")
-    print(f"  - Wired into src/days/mod.rs and src/main.rs")
+    print("  - Wired into src/days/mod.rs and src/main.rs")
 
 
 if __name__ == "__main__":
