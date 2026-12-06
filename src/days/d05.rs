@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use aoc_2026::{dprintln, parse_input};
-const DEBUG: bool = true;
+const DEBUG: bool = false;
 
 fn cleanup_input(input: &str) -> Vec<String> {
     let parsed_input = parse_input(input);
@@ -125,7 +125,10 @@ fn do_all_ops_p2(num_vec: Vec<&str>, op_vec: Vec<&str>) -> u64 {
     let mut curr_vec: Vec<u64> = vec![0];
     let mut step: u32 = 0;
 
-    while true {
+    loop {
+        if false {
+            break;
+        }
         step += 1;
         let mut next_vec: Vec<u64> = Vec::new();
 
