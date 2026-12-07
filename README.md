@@ -4,11 +4,11 @@ Solutions for [Advent of Code 2026](https://adventofcode.com/2026) written in **
 
 ## Progress
 
-**Total Stars:** 10 / 24 ⭐
+**Total Stars:** 12 / 24 ⭐
 
 | Day | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Stars | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ |  |  |  |  |  |  |  |
+| Stars | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ | ⭐<br>⭐ |  |  |  |  |  |  |
 
 
 ## Prerequisites
