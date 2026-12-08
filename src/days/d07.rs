@@ -121,12 +121,13 @@ fn get_variables(parsed_input: Vec<&str>) -> HashMap<&str, usize> {
     var_to_col
 }
 
-fn find_loc_coordinate_for_x(parsed_input: Vec<&str>) -> HashMap<&str, Vec<i32>> {
+fn find_loc_coordinate_for_x(parsed_input: Vec<&str>) -> Vec<i32> {
     let var_to_col: HashMap<&str, usize> = get_variables(parsed_input.clone());
     let total_vars: usize = var_to_col.len();
     let total_instructions: usize = parsed_input.len();
     let mut matrix_x: Vec<Vec<f64>> = vec![vec![0.0; total_vars + 1]; total_instructions];
     let mut matrix_y: Vec<Vec<f64>> = vec![vec![0.0; total_vars + 1]; total_instructions];
+    let x_col: usize = *var_to_col.get("X").unwrap();
 
     for (row_index, item) in parsed_input.iter().enumerate() {
         let parsed_location: Vec<&str> = parse_location(item);
@@ -179,13 +180,106 @@ fn find_loc_coordinate_for_x(parsed_input: Vec<&str>) -> HashMap<&str, Vec<i32>>
             matrix_y[row_index][*var_to_col.get(reference_loc2).unwrap()] = -1.0;
         }
     }
-    todo!()
+
+    // matrix_x and matrix_y are formed
+    let x_coordinate: f64 = gauss_jordan(matrix_x, x_col);
+    let y_coordinate: f64 = gauss_jordan(matrix_y, x_col);
+    println!("x_coordinate: {x_coordinate}, y_coordinate: {y_coordinate}");
+    vec![0]
 }
 
-fn gauss_jordan(matrix: Vec<Vec<f64>>, target_var_index: usize) -> f64 {
-    // does gauss jordan elim till target var has its row reduced
+fn find_max_col(matrix: &[Vec<f64>], col: usize, pivot: usize) -> (usize, f64) {
+    let total_rows = matrix.len();
+    let total_cols = matrix[0].len();
+    let mut current_row: usize = pivot;
+    if col >= total_cols {
+        panic!("col: {col} is outside total_cols: {total_cols} of matrix");
+    }
+    let mut max_col: f64 = matrix[current_row][col];
+    for (row_index, row) in matrix.iter().enumerate().take(total_rows).skip(pivot) {
+        // for row_index in pivot..total_rows {
+
+        if row[col].abs() > max_col.abs() {
+            current_row = row_index;
+            max_col = row[col];
+        }
+    }
+    (current_row, max_col)
+}
+
+fn normalize_row(matrix: &mut [Vec<f64>], row: usize, col: usize) {
+    // takes the matrix, normalizes row=row at matrix[row][col]
+
+    let target: f64 = matrix[row][col];
+    if target.abs() < 1e-9 {
+        panic!("divide by zero at row: {row}, col: {col}");
+    }
+    for col_index in col..matrix[row].len() {
+        matrix[row][col_index] /= target
+    }
+}
+
+fn perform_elimination(matrix: &mut [Vec<f64>], pivot: usize, col: usize) {
+    for target_row in 0..matrix.len() {
+        if target_row == pivot {
+            continue;
+        }
+        eliminate_once(matrix, pivot, target_row, col);
+    }
+}
+
+fn eliminate_once(matrix: &mut [Vec<f64>], pivot: usize, target_row: usize, col: usize) {
+    let target: f64 = matrix[target_row][col];
+
+    for i in 0..matrix[pivot].len() {
+        matrix[target_row][i] -= target * matrix[pivot][i];
+    }
+}
+
+fn find_value_in_column(matrix: &[Vec<f64>], target_var_index: usize) -> f64 {
+    for row in 0..matrix.len() {
+        if (matrix[row][target_var_index] - 1.0).abs() < 1e-9 {
+            return matrix[row][matrix[row].len() - 1];
+        }
+    }
+    panic!("matix for target_var_index: {target_var_index} does not have a 1")
+}
+
+fn gauss_jordan(mut matrix: Vec<Vec<f64>>, target_var_index: usize) -> f64 {
+    // target_var_index: column index of the target variable
+    // does gauss jordan elim
     // and returns the found value
-    todo!()
+    // provided matrix will be a matrix of size [total_instructions][total_vars + 1]
+    let mut pivot: usize = 0;
+    let total_cols = matrix[0].len();
+    let total_rows = matrix.len();
+    for col in 0..total_cols - 1 {
+        dprintln!("{pivot}");
+        if pivot == total_rows {
+            break;
+        }
+        // find the biggest value in this column for row >= pivot
+        // and the row where this value is in
+        let (row_index_where_max_col, max_col) = find_max_col(&matrix, col, pivot);
+        if max_col.abs() < 1e-9 {
+            continue;
+        }
+
+        // swap rows
+        if row_index_where_max_col != pivot {
+            matrix.swap(pivot, row_index_where_max_col);
+        }
+
+        // normalize row at given column
+        normalize_row(&mut matrix, pivot, col);
+
+        // elimination
+        perform_elimination(&mut matrix, pivot, col);
+
+        pivot += 1;
+    }
+
+    find_value_in_column(&matrix, target_var_index)
 }
 
 fn find_shovel_loc(loc_coordinate_map: HashMap<&str, Vec<i32>>) -> Vec<i32> {
@@ -256,20 +350,19 @@ pub fn part_01(input: &str) -> usize {
     0
 }
 
-fn find_x_coordinate(loc_coordinate_map: HashMap<&str, Vec<i32>>) -> Vec<i32> {
-    if !loc_coordinate_map.contains_key("X") {
-        panic!("unable to find X in map")
-    }
-    loc_coordinate_map.get("X").unwrap().clone()
-}
+// fn find_x_coordinate(loc_coordinate_map: HashMap<&str, Vec<i32>>) -> Vec<i32> {
+//     if !loc_coordinate_map.contains_key("X") {
+//         panic!("unable to find X in map")
+//     }
+//     loc_coordinate_map.get("X").unwrap().clone()
+// }
 
 pub fn part_02(input: &str) -> usize {
     let parsed_input = parse_input(input);
     dprintln!("parsed_input: {parsed_input:?}");
     let cleaned_input: Vec<Vec<&str>> = cleanup_input(parsed_input.clone());
     dprintln!("cleaned_input: {cleaned_input:?}");
-    let loc_coordinate_map: HashMap<&str, Vec<i32>> = find_loc_coordinate_for_x(parsed_input);
-    let x_coordinate: Vec<i32> = find_x_coordinate(loc_coordinate_map);
-    println!("X_coordinate: {x_coordinate:?}");
+    let _x_coordinate: Vec<i32> = find_loc_coordinate_for_x(parsed_input);
+    // println!("X_coordinate: {x_coordinate:?}");
     0
 }
