@@ -327,7 +327,7 @@ pub fn part_02(input: &str) -> usize {
         "3".to_string(),
         "2026".to_string(),
     ];
-    let required_locations: Vec<(usize, usize)> = vec![(47, 30), (29, 59), (56, 35)];
+    // let required_locations: Vec<(usize, usize)> = vec![(47, 30), (29, 59), (56, 35)];
 
     let coordinates = find_coordiates(&nums, &grid_2d);
     // found coordinates: [(13, 4), (31, 33), (4, 9), (29, 27)]

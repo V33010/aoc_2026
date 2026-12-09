@@ -39,6 +39,14 @@ fn run_day(day: &str, file: &str) {
             println!("Part 1: {}", days::d07::part_01(&input));
             println!("Part 2: {}", days::d07::part_02(&input));
         }
+        "d08" => {
+            println!("Part 1: {}", days::d08::part_01(&input));
+            println!("Part 2: {}", days::d08::part_02(&input));
+        }
+        "d09" => {
+            println!("Part 1: {}", days::d09::part_01(&input));
+            println!("Part 2: {}", days::d09::part_02(&input));
+        }
         // [DAYS_MATCH]
         _ => panic!("Unknown day: {day}"),
     }
@@ -93,6 +101,16 @@ mod tests {
     #[test]
     fn d07() {
         run_day("d07", "test.txt");
+    }
+
+    #[test]
+    fn d08() {
+        run_day("d08", "test.txt");
+    }
+
+    #[test]
+    fn d09() {
+        run_day("d09", "test.txt");
     }
 
     // [DAYS_TEST]
