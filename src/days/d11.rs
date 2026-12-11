@@ -41,38 +41,58 @@ fn run_instruction(instruction: &str, value: i64) -> i64 {
     }
 }
 
-fn run_instruction_reverse(instruction: &Instruction, value: i64) -> Vec<i64> {
-    let mut output_vec: Vec<i64> = Vec::new();
+fn run_instruction_reverse(instruction: &Instruction, interval: (i64, i64)) -> Vec<(i64, i64)> {
+    let mut output_vec: Vec<(i64, i64)> = Vec::new();
 
     match instruction.cond {
         None => match instruction.op {
             Op::Add(change) => {
-                output_vec.push(value - change);
+                output_vec.push((interval.0 - change, interval.1 - change));
+                return output_vec;
             }
             Op::SubFrom(change) => {
-                output_vec.push(change - value);
+                output_vec.push((change - interval.1, change - interval.0));
+                return output_vec;
             }
         },
         Some(condition) => {
-            let previous_value: i64 = match instruction.op {
-                Op::Add(change) => value - change,
-                Op::SubFrom(change) => change - value,
+            let previous_value_left: i64 = match instruction.op {
+                Op::Add(change) => interval.0 - change,
+                Op::SubFrom(change) => change - interval.1,
+            };
+            let previous_value_right: i64 = match instruction.op {
+                Op::Add(change) => interval.1 - change,
+                Op::SubFrom(change) => change - interval.0,
             };
             match condition {
                 Cond::Gt(compared_to) => {
-                    if previous_value > compared_to {
-                        output_vec.push(previous_value);
+                    if previous_value_right > compared_to && previous_value_left > compared_to {
+                        output_vec.push((previous_value_left, previous_value_right));
+                    } else if previous_value_right > compared_to
+                        && previous_value_left <= compared_to
+                    {
+                        output_vec.push((compared_to + 1, previous_value_right));
                     };
-                    if value <= compared_to {
-                        output_vec.push(value);
+
+                    if interval.0 <= compared_to && interval.1 <= compared_to {
+                        output_vec.push((interval.0, interval.1));
+                    } else if interval.0 <= compared_to && interval.1 > compared_to {
+                        output_vec.push((interval.0, compared_to));
                     }
                 }
                 Cond::Lt(compared_to) => {
-                    if previous_value < compared_to {
-                        output_vec.push(previous_value);
-                    }
-                    if value >= compared_to {
-                        output_vec.push(value);
+                    if previous_value_right < compared_to && previous_value_left < compared_to {
+                        output_vec.push((previous_value_left, previous_value_right));
+                    } else if previous_value_left < compared_to
+                        && previous_value_right >= compared_to
+                    {
+                        output_vec.push((previous_value_left, compared_to - 1));
+                    };
+
+                    if interval.0 >= compared_to && interval.1 >= compared_to {
+                        output_vec.push((interval.0, interval.1));
+                    } else if interval.0 < compared_to && interval.1 >= compared_to {
+                        output_vec.push((compared_to, interval.1));
                     }
                 }
             }
@@ -132,26 +152,60 @@ fn parse_instruction(instruction: &str) -> Instruction {
     parsed_instruction
 }
 
+fn merge_intervals(mut input: Vec<(i64, i64)>) -> Vec<(i64, i64)> {
+    input.sort_unstable();
+    let mut output: Vec<(i64, i64)> = Vec::new();
+    for (left, right) in input {
+        if output.last_mut().is_none() {
+            output.push((left, right));
+            continue;
+        }
+
+        let previous = output.last_mut().unwrap();
+        if left <= previous.1 + 1 {
+            previous.1 = previous.1.max(right);
+            continue;
+        } else if left > previous.1 + 1 {
+            output.push((left, right));
+            continue;
+        }
+    }
+    output
+}
+
+fn count_items_from_interval(input: Vec<(i64, i64)>) -> usize {
+    let mut count: i64 = 0;
+    for interval in input {
+        let temp: i64 = interval.1 - interval.0 + 1;
+        count += temp;
+    }
+    count as usize
+}
+
 fn find_count(instruction_vec: &Vec<&str>, value: i64) -> usize {
-    let mut backtrack_vec: Vec<i64> = vec![value];
+    let mut backtrack_vec: Vec<(i64, i64)> = vec![(value, value)];
     let mut parsed_instructions: Vec<Instruction> = Vec::new();
     for instruction in instruction_vec {
         parsed_instructions.push(parse_instruction(instruction));
     }
+    let total_steps = parsed_instructions.len();
+    let mut step = 0;
     for instruction in parsed_instructions.iter().rev() {
-        let mut temp_vec: Vec<i64> = Vec::new();
-        for value in &backtrack_vec {
-            let inner_vec: Vec<i64> = run_instruction_reverse(instruction, *value);
+        dprintln!();
+        step += 1;
+        dprintln!("Step: {step}/{total_steps}");
+
+        let mut temp_vec: Vec<(i64, i64)> = Vec::new();
+        for interval in &backtrack_vec {
+            let inner_vec: Vec<(i64, i64)> = run_instruction_reverse(instruction, *interval);
             temp_vec.extend(inner_vec.iter());
         }
         let temp_vec_len: usize = temp_vec.len();
         dprintln!("temp_vec_len: {temp_vec_len}");
-        backtrack_vec = temp_vec;
-        backtrack_vec.sort_unstable();
-        backtrack_vec.dedup();
+        backtrack_vec = merge_intervals(temp_vec);
     }
 
-    backtrack_vec.len()
+    count_items_from_interval(backtrack_vec)
 }
 
 pub fn part_01(input: &str) -> usize {
