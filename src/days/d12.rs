@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 use aoc_2026::*;
 const DEBUG: bool = true;
@@ -8,6 +8,32 @@ struct Room {
     name: char,
     recursive_mode: Vec<Vec<char>>,
     mundane_mode: Vec<Vec<char>>,
+}
+
+fn get_exit_length(
+    room: &Room,
+    entry: (usize, usize),
+    exit: (usize, usize),
+    side_length: usize,
+) -> Option<usize> {
+    // run bfs from entry till reach exit or not
+    if room.mundane_mode[entry.0][entry.1] == '#' || room.mundane_mode[exit.0][exit.1] == '#' {
+        return None;
+    }
+
+    let mut visited = vec![vec![false; side_length]; side_length];
+    let mut exploration: VecDeque<((usize, usize), usize)> = VecDeque::new();
+    exploration.push_front((entry, 0));
+    visited[entry.0][entry.1] = true;
+
+    while let Some(((i, j), dist)) = exploration.pop_back() {
+        if (i, j) == exit {
+            return Some(dist);
+        }
+        todo!()
+    }
+
+    todo!()
 }
 
 fn get_room_size(parsed_input: &Vec<&str>) -> usize {
@@ -54,22 +80,23 @@ fn parse_room(room_vec: Vec<&str>, room_size: usize) -> Room {
 }
 
 fn check_room_size(room: &Room, room_size: usize) -> bool {
-    if room.recursive_mode.len() != room_size {
+    let side_length = (room_size - 3) / 2;
+    if room.recursive_mode.len() != side_length {
         return false;
     }
-    if room.mundane_mode.len() != room_size {
+    if room.mundane_mode.len() != side_length {
         return false;
     }
     true
 }
 
-fn check_all_rooms(room_vec: &Vec<Room>, room_size: usize) -> bool {
-    for room in room_vec {
+fn check_all_rooms(room_map: &HashMap<char, Room>, room_size: usize) {
+    for room in room_map.values() {
         if !check_room_size(room, room_size) {
-            return false;
+            panic!("room: {room:?} does not pass size check for room_size: {room_size}");
         }
     }
-    true
+    dprintln!("All rooms pass size check");
 }
 
 fn separate_rooms(parsed_input: Vec<&str>, room_size: usize) -> Vec<Vec<&str>> {
@@ -108,16 +135,20 @@ pub fn part_01(input: &str) -> usize {
     let mut parsed_input: Vec<&str> = parse_input(input);
     parsed_input.push("");
 
-    dprintln!("parsed_input: {parsed_input:?}");
+    // dprintln!("parsed_input: {parsed_input:?}");
 
     let room_size: usize = get_room_size(&parsed_input);
-    dprintln!("room_size: {room_size}");
+    // dprintln!("room_size: {room_size}");
 
     let separated_rooms: Vec<Vec<&str>> = separate_rooms(parsed_input, room_size);
-    dprintln!("separated_rooms: {separated_rooms:?}");
+    let total_rooms: usize = separated_rooms.len();
+    dprintln!("total_rooms: {total_rooms}");
+    // dprintln!("separated_rooms: {separated_rooms:?}");
 
     let parsed_all_rooms: HashMap<char, Room> = parse_all_rooms(separated_rooms, room_size);
-    dprintln!("parse_all_rooms: {parsed_all_rooms:?}");
+    // dprintln!("parse_all_rooms: {parsed_all_rooms:?}");
+
+    check_all_rooms(&parsed_all_rooms, room_size);
 
     0
 }
