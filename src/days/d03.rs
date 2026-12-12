@@ -24,8 +24,8 @@ fn count_rotated_squares(input_grid: &[Vec<char>]) -> usize {
     let cols = input_grid[0].len() as isize;
     let mut count = 0;
     let mut tree_locs: Vec<(isize, isize)> = Vec::new();
-    for i in 0..input_grid.len() {
-        for j in 0..input_grid[i].len() {
+    for (i, _) in input_grid.iter().enumerate() {
+        for (j, _) in input_grid[i].iter().enumerate().take(input_grid[i].len()) {
             if input_grid[i][j] == '#' {
                 tree_locs.push((i as isize, j as isize));
             }

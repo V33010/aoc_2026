@@ -27,7 +27,7 @@ fn rearrange(vec_in: Vec<char>) -> Vec<char> {
 }
 
 pub fn part_01(input: &str) -> usize {
-    let parsed_input = parse_input(input)[0].chars().collect::<Vec<char>>();
+    let parsed_input: Vec<char> = parse_input(input)[0].chars().collect::<Vec<char>>();
     let mut distance: usize = 0;
     let mut current_char: char = 'r';
 
