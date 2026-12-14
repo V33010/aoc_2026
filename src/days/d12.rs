@@ -30,8 +30,51 @@ fn get_exit_length(
         if (i, j) == exit {
             return Some(dist);
         }
-        todo!()
+
+        if i > 0 {
+            let elem_up = room.mundane_mode[i - 1][j];
+            if elem_up == '.' && !visited[i - 1][j] {
+                visited[i - 1][j] = true;
+                exploration.push_front(((i - 1, j), dist + 1));
+            }
+        }
+
+        if i < side_length - 1 {
+            let elem_down = room.mundane_mode[i + 1][j];
+            if elem_down == '.' && !visited[i + 1][j] {
+                visited[i + 1][j] = true;
+                exploration.push_front(((i + 1, j), dist + 1));
+            }
+        }
+
+        if j < side_length - 1 {
+            let elem_right = room.mundane_mode[i][j + 1];
+            if elem_right == '.' && !visited[i][j + 1] {
+                visited[i][j + 1] = true;
+                exploration.push_front(((i, j + 1), dist + 1));
+            }
+        }
+
+        if j > 0 {
+            let elem_left = room.mundane_mode[i][j - 1];
+            if elem_left == '.' && !visited[i][j - 1] {
+                visited[i][j - 1] = true;
+                exploration.push_front(((i, j - 1), dist + 1));
+            }
+        }
     }
+
+    None
+}
+
+fn get_all_exit_lengths(room: &Room, side_length: usize) -> HashMap<String, Option<usize>> {
+    // location of exit is at midpoint of each side
+    let midpoint: usize = (side_length + 1) / 2;
+    let mut exit_locs: HashMap<char, (usize, usize)> = HashMap::new();
+    exit_locs.insert('u', (0, midpoint));
+    exit_locs.insert('d', (side_length - 1, midpoint));
+    exit_locs.insert('l', (midpoint, 0));
+    exit_locs.insert('r', (midpoint, side_length - 1));
 
     todo!()
 }
